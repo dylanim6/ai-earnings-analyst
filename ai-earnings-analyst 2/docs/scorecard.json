@@ -1,0 +1,56 @@
+{
+  "updated_at": "2026-12-01T03:57+00:00",
+  "total_predictions": 0,
+  "graded": 0,
+  "summary": {
+    "revenue": {
+      "ai": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "baseline_always_beat": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      }
+    },
+    "eps": {
+      "ai": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "baseline_always_beat": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      }
+    },
+    "guidance": {
+      "ai": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      },
+      "baseline_always_maintain": {
+        "n": 0,
+        "correct": 0,
+        "accuracy": null
+      }
+    },
+    "high_confidence_calls": {
+      "n": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    "revenue_estimate": {
+      "n": 0,
+      "ai_avg_error_pct": null,
+      "consensus_avg_error_pct": null,
+      "ai_closer_count": 0
+    },
+    "by_sector": {}
+  },
+  "predictions": []
+}

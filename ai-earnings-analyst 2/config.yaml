@@ -1,0 +1,48 @@
+# AI Earnings Analyst — settings
+# Edit the watchlist freely. Sector labels are only used for the scorecard breakdown.
+
+model: gemini-flash-latest      # Google AI Studio model id (free tier). Change if Google renames models.
+predict_window_days: 7          # predict for companies reporting 1..N days from today
+max_doc_chars: 45000            # how much of each filing the AI reads (keeps free-tier usage low)
+
+watchlist:
+  # --- Typically report in December (off-cycle fiscal years) ---
+  - {ticker: ORCL, sector: Tech}
+  - {ticker: ADBE, sector: Tech}
+  - {ticker: AVGO, sector: Tech}
+  - {ticker: MU,   sector: Tech}
+  - {ticker: COST, sector: Consumer}
+  - {ticker: LULU, sector: Consumer}
+  - {ticker: NKE,  sector: Consumer}
+  - {ticker: FDX,  sector: Industrials}
+  - {ticker: GIS,  sector: Consumer}
+  - {ticker: ACN,  sector: Tech}
+  # --- Banks kick off Q4 season in mid-January ---
+  - {ticker: JPM,  sector: Financials}
+  - {ticker: BAC,  sector: Financials}
+  - {ticker: GS,   sector: Financials}
+  - {ticker: WFC,  sector: Financials}
+  - {ticker: V,    sector: Financials}
+  # --- Big tech ---
+  - {ticker: AAPL, sector: Tech}
+  - {ticker: MSFT, sector: Tech}
+  - {ticker: GOOGL, sector: Tech}
+  - {ticker: AMZN, sector: Tech}
+  - {ticker: META, sector: Tech}
+  - {ticker: NVDA, sector: Tech}
+  - {ticker: NFLX, sector: Tech}
+  - {ticker: TSLA, sector: Consumer}
+  # --- Consumer / retail ---
+  - {ticker: WMT,  sector: Consumer}
+  - {ticker: HD,   sector: Consumer}
+  - {ticker: MCD,  sector: Consumer}
+  - {ticker: SBUX, sector: Consumer}
+  - {ticker: KO,   sector: Consumer}
+  - {ticker: PG,   sector: Consumer}
+  - {ticker: DIS,  sector: Consumer}
+  # --- Industrials / healthcare ---
+  - {ticker: CAT,  sector: Industrials}
+  - {ticker: GE,   sector: Industrials}
+  - {ticker: UNH,  sector: Healthcare}
+  - {ticker: JNJ,  sector: Healthcare}
+  - {ticker: LLY,  sector: Healthcare}

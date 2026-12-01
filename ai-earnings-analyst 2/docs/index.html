@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Analyst vs. Wall Street — Earnings Prediction Scorecard</title>
+<meta name="description" content="An AI reads SEC filings and predicts earnings before companies report. Every call is published in advance and graded afterwards.">
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#16181d; --muted:#5d636f; --line:#e4e1da; --card:#ffffff;
+    --navy:#14284b; --green:#1d7a4c; --green-bg:#e8f4ed; --red:#b23a3a; --red-bg:#f8eaea;
+    --amber:#8a6a12; --amber-bg:#f6f0dc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  header{background:var(--navy);color:#fff;padding:44px 0 36px}
+  header .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:38px;margin:8px 0 10px;letter-spacing:-.01em}
+  header p{max-width:680px;margin:0;opacity:.85;font-size:16px}
+  .meta{margin-top:18px;font-size:13px;opacity:.7}
+  h2{font-family:Georgia,serif;font-weight:600;font-size:22px;margin:40px 0 14px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:-22px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .tile .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tile .big{font-size:34px;font-weight:650;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .tile .sub{font-size:13px;color:var(--muted)}
+  .edge-pos{color:var(--green);font-weight:600}.edge-neg{color:var(--red);font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#f4f2ed;font-weight:600}
+  tr.event{cursor:pointer} tr.event:hover td{background:#faf9f5}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tk{font-weight:700}.co{color:var(--muted);font-size:12.5px}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .ok{background:var(--green-bg);color:var(--green)}.bad{background:var(--red-bg);color:var(--red)}
+  .wait{background:var(--amber-bg);color:var(--amber)}.na{background:#eee;color:#777}
+  .detail td{background:#fcfbf8;color:#2b2f36;font-size:14px}
+  .detail ul{margin:6px 0 0 18px;padding:0}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .method{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .method div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px}
+  .method b{display:block;margin-bottom:4px}
+  .empty{padding:28px;text-align:center;color:var(--muted)}
+  footer{margin:48px 0 30px;color:var(--muted);font-size:13px}
+  .tablewrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Public earnings prediction track record</div>
+    <h1>AI Analyst vs. Wall Street</h1>
+    <p>Before each company reports, an AI reads its SEC filings and last earnings release and predicts whether revenue and EPS will beat consensus and which way guidance will move. Every call is published before the release and graded afterwards. Losses stay on the record.</p>
+    <div class="meta" id="meta">Loading…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Every call</h2>
+  <div class="filters" id="filters"></div>
+  <div class="tablewrap"><table id="calls">
+    <thead><tr><th>Report date</th><th>Company</th><th>Revenue call</th><th>EPS call</th><th>Guidance call</th><th>Status</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="co">Click any row to read the AI's reasoning and the evidence used to grade it.</p>
+
+  <h2>Accuracy by sector</h2>
+  <div class="tablewrap"><table id="sectors"><thead><tr><th>Sector</th><th>Revenue + EPS calls</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Methodology</h2>
+  <div class="method">
+    <div><b>Inputs</b>The company's most recent earnings press release (8-K, Exhibit 99.1), the MD&amp;A section of its latest 10-Q/10-K, eight quarters of reported revenue from SEC XBRL data, its recent EPS surprise history, and Wall Street consensus at the time of the call.</div>
+    <div><b>What counts as a beat</b>Reported revenue or EPS strictly above consensus. In-line counts as "not beat." Actuals and consensus come from Finnhub's earnings calendar.</div>
+    <div><b>Guidance</b>Graded only when a company updates guidance it had already issued (raise / maintain / lower). A separate AI pass compares the old and new press releases and cites the figures, without seeing the prediction.</div>
+    <div><b>Fair comparison</b>Most companies beat consensus, so "always predict beat" is a hard baseline to beat. The AI only shows an edge if it beats that baseline.</div>
+    <div><b>Proof of timing</b>Every prediction is committed to the public GitHub repository before the report date. The commit history is the timestamp.</div>
+    <div><b>No AI math</b>Every number the AI sees (growth rates, surprises) and every statistic on this page is computed in code. The AI only reads and judges.</div>
+  </div>
+
+  <footer>Built by Dylan Im · Data: SEC EDGAR, Finnhub · Model: Google Gemini · Not investment advice. <span id="updated"></span></footer>
+</main>
+
+<script>
+const pct = v => v == null ? "—" : v.toFixed(1) + "%";
+const label = v => ({beat:"Beat",not_beat:"Not beat",raise:"Raise",maintain:"Maintain",lower:"Lower",new_only:"New period only",none:"No guidance",unavailable:"Unavailable"})[v] || "—";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function chip(call, correct, outcome) {
+  if (correct === true) return `<span class="chip ok">${label(call)} ✓</span>`;
+  if (correct === false) return `<span class="chip bad">${label(call)} ✗</span><div class="co">actual: ${label(outcome)}</div>`;
+  if (outcome && !correct) return `<span class="chip na">${label(call)}</span><div class="co">actual: ${label(outcome)} (not scored)</div>`;
+  return `<span class="chip wait">${label(call)}</span>`;
+}
+
+function tile(title, ai, base, baseName) {
+  if (!ai || !ai.n) return `<div class="tile"><div class="label">${title}</div><div class="big">—</div><div class="sub">No graded calls yet</div></div>`;
+  const edge = base && base.accuracy != null ? ai.accuracy - base.accuracy : null;
+  const edgeTxt = edge == null ? "" : `<span class="${edge >= 0 ? "edge-pos" : "edge-neg"}">${edge >= 0 ? "+" : ""}${edge.toFixed(1)} pts</span> vs ${baseName} (${pct(base.accuracy)})`;
+  return `<div class="tile"><div class="label">${title}</div><div class="big">${pct(ai.accuracy)}</div><div class="sub">${ai.correct}/${ai.n} correct · ${edgeTxt}</div></div>`;
+}
+
+let DATA, FILTER = "All";
+function renderTable() {
+  const tb = document.querySelector("#calls tbody");
+  const rows = DATA.predictions.filter(p => FILTER === "All" || p.sector === FILTER || (FILTER === "Pending" && p.status === "pending"));
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">No predictions yet. The first calls appear the week before a watchlist company reports.</td></tr>`; return; }
+  tb.innerHTML = rows.map((p, i) => `
+    <tr class="event" data-i="${i}">
+      <td class="num">${p.report_date}<div class="co">${esc(p.fiscal_period || "")}</div></td>
+      <td><span class="tk">${esc(p.ticker)}</span><div class="co">${esc(p.company)} · ${esc(p.sector)}</div></td>
+      <td>${chip(p.revenue_call, p.revenue_correct, p.revenue_outcome)}<div class="co">${Math.round(p.revenue_confidence*100)}% conf.</div></td>
+      <td>${chip(p.eps_call, p.eps_correct, p.eps_outcome)}<div class="co">${Math.round(p.eps_confidence*100)}% conf.</div></td>
+      <td>${chip(p.guidance_call, p.guidance_correct, p.guidance_outcome)}</td>
+      <td>${p.status === "graded" ? '<span class="chip ok" style="background:#e9edf5;color:#14284b">Graded</span>' : '<span class="chip wait">Awaiting report</span>'}<div class="co">called ${p.made_at.slice(0,10)}</div></td>
+    </tr>
+    <tr class="detail" data-for="${i}" hidden><td colspan="6">
+      <b>AI rationale:</b> ${esc(p.rationale)}
+      <ul>${(p.key_signals||[]).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+      ${p.guidance_evidence ? `<p><b>Guidance grading evidence:</b> ${esc(p.guidance_evidence)}</p>` : ""}
+    </td></tr>`).join("");
+  tb.querySelectorAll("tr.event").forEach(tr => tr.onclick = () => {
+    const d = tb.querySelector(`tr[data-for="${tr.dataset.i}"]`); d.hidden = !d.hidden; });
+}
+
+fetch("scorecard.json", {cache: "no-store"}).then(r => r.json()).then(d => {
+  DATA = d; const s = d.summary;
+  document.getElementById("meta").textContent = `${d.total_predictions} predictions published · ${d.graded} graded · updated ${d.updated_at.replace("T"," ").replace("+00:00"," UTC")}`;
+  const re = s.revenue_estimate;
+  document.getElementById("tiles").innerHTML =
+    tile("Revenue beat/miss calls", s.revenue.ai, s.revenue.baseline_always_beat, "always-beat") +
+    tile("EPS beat/miss calls", s.eps.ai, s.eps.baseline_always_beat, "always-beat") +
+    tile("Guidance direction", s.guidance.ai, s.guidance.baseline_always_maintain, "always-maintain") +
+    (re.n ? `<div class="tile"><div class="label">Revenue estimate error</div><div class="big">${re.ai_avg_error_pct.toFixed(2)}%</div><div class="sub">AI avg miss vs ${re.consensus_avg_error_pct.toFixed(2)}% for consensus · AI closer ${re.ai_closer_count}/${re.n} times</div></div>`
+          : `<div class="tile"><div class="label">Revenue estimate error</div><div class="big">—</div><div class="sub">AI's own revenue number vs Wall Street's</div></div>`);
+  const sectors = ["All", ...new Set(d.predictions.map(p => p.sector)), "Pending"];
+  const f = document.getElementById("filters");
+  f.innerHTML = sectors.map(x => `<button class="${x===FILTER?"on":""}">${esc(x)}</button>`).join("");
+  f.querySelectorAll("button").forEach(b => b.onclick = () => { FILTER = b.textContent; f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x===b)); renderTable(); });
+  renderTable();
+  const st = Object.entries(s.by_sector);
+  document.querySelector("#sectors tbody").innerHTML = st.length ? st.map(([k,v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${v.correct}</td><td class="num">${pct(v.accuracy)}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty">Sector results appear once calls are graded.</td></tr>`;
+}).catch(() => { document.getElementById("meta").textContent = "Scorecard data not found yet."; });
+</script>
+</body>
+</html>
